@@ -14,6 +14,11 @@ describe('fromZonedTime', function () {
     assert.deepEqual(result.toISOString(), '2014-06-25T17:00:00.123Z')
   })
 
+  it('keeps a BCE wall-clock time in the correct year', function () {
+    const result = fromZonedTime('0000-06-01T00:00:00', 'UTC')
+    assert.equal(result.toISOString(), '0000-06-01T00:00:00.000Z')
+  })
+
   it('returns the UTC time of the date near DST changeover with IANA tz', function () {
     var result = fromZonedTime('2020-10-03T17:00:00.000', 'Australia/Melbourne')
     assert.deepEqual(result.toISOString(), '2020-10-03T07:00:00.000Z')
