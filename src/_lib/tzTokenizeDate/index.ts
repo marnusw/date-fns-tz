@@ -20,13 +20,18 @@ function partsOffset(dtf: Intl.DateTimeFormat, date: Date) {
   try {
     const formatted = dtf.formatToParts(date)
     const filled: number[] = []
+    let beforeCommonEra = false
     for (let i = 0; i < formatted.length; i++) {
-      const pos = typeToPos[formatted[i].type]
+      const { type, value } = formatted[i]
+      const pos = typeToPos[type]
 
       if (pos !== undefined) {
-        filled[pos] = parseInt(formatted[i].value, 10)
+        filled[pos] = parseInt(value, 10)
+      } else if (type === 'era') {
+        beforeCommonEra = value === 'BC'
       }
     }
+    if (beforeCommonEra) filled[0] = 1 - filled[0]
     return filled
   } catch (error) {
     if (error instanceof RangeError) {
@@ -37,18 +42,17 @@ function partsOffset(dtf: Intl.DateTimeFormat, date: Date) {
 }
 
 function hackyOffset(dtf: Intl.DateTimeFormat, date: Date) {
-  const formatted = dtf.format(date)
+  const formatted = dtf.format(date).replace(/\u200e/g, '')
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  const parsed = /(\d+)\/(\d+)\/(\d+),? (\d+):(\d+):(\d+)/.exec(formatted)!
-  // const [, fMonth, fDay, fYear, fHour, fMinute, fSecond] = parsed
-  // return [fYear, fMonth, fDay, fHour, fMinute, fSecond]
+  const parsed = /(\d+)\/(\d+)\/(\d+)(?: (AD|BC))?,? (\d+):(\d+):(\d+)/.exec(formatted)!
+  const year = parseInt(parsed[3], 10)
   return [
-    parseInt(parsed[3], 10),
+    parsed[4] === 'BC' ? 1 - year : year,
     parseInt(parsed[1], 10),
     parseInt(parsed[2], 10),
-    parseInt(parsed[4], 10),
     parseInt(parsed[5], 10),
     parseInt(parsed[6], 10),
+    parseInt(parsed[7], 10),
   ]
 }
 
@@ -77,6 +81,7 @@ function getDateTimeFormat(timeZone: string) {
       ? new Intl.DateTimeFormat('en-US', {
           hourCycle: 'h23',
           timeZone: timeZone,
+          era: 'short',
           year: 'numeric',
           month: 'numeric',
           day: '2-digit',
@@ -87,6 +92,7 @@ function getDateTimeFormat(timeZone: string) {
       : new Intl.DateTimeFormat('en-US', {
           hour12: false,
           timeZone: timeZone,
+          era: 'short',
           year: 'numeric',
           month: 'numeric',
           day: '2-digit',

@@ -27,6 +27,14 @@ describe('getTimezoneOffset', function () {
     assert.equal(getTimezoneOffset('+03:00'), 3 * hours)
   })
 
+  it('keeps a BCE local date in the correct year', function () {
+    const localDate = new Date(0)
+    localDate.setFullYear(0, 11, 31)
+    localDate.setHours(23, 59, 59, 0)
+
+    assert.equal(getTimezoneOffset('UTC', localDate), 0)
+  })
+
   it('IANA time zone', function () {
     assert.equal(getTimezoneOffset('America/New_York', new Date(2016, 0, 1)), -5 * hours)
     assert.equal(getTimezoneOffset('America/New_York', new Date(2016, 6, 1)), -4 * hours)
