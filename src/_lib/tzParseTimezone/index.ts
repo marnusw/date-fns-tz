@@ -59,7 +59,7 @@ export function tzParseTimezone(
 
   // IANA time zone
   if (isValidTimezoneIANAString(timezoneString)) {
-    date = new Date(date || Date.now())
+    date = new Date(date === 0 ? 0 : date || Date.now())
     const utcDate = isUtcDate ? date : toUtcDate(date)
 
     const offset = calcOffset(utcDate, timezoneString)

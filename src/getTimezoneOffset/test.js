@@ -38,6 +38,18 @@ describe('getTimezoneOffset', function () {
     assert.equal(getTimezoneOffset('Africa/Johannesburg'), 2 * hours)
   })
 
+  it('uses a zero timestamp as the Unix epoch', function () {
+    const now = Date.now
+    Date.now = () => new Date(2020, 6, 1).getTime()
+    try {
+      assert.equal(getTimezoneOffset('America/New_York'), -4 * hours)
+      assert.equal(getTimezoneOffset('America/New_York', new Date(0)), -5 * hours)
+      assert.equal(getTimezoneOffset('America/New_York', 0), -5 * hours)
+    } finally {
+      Date.now = now
+    }
+  })
+
   it('bad time zone', function () {
     assert.equal(Number.isNaN(getTimezoneOffset('+0260')), true)
     assert.equal(Number.isNaN(getTimezoneOffset('+02:60')), true)
