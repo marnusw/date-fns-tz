@@ -1,6 +1,6 @@
 # date-fns-tz
 
-Time zone support for [date-fns](https://date-fns.org/) v3.0.0 using the
+Time zone support for [date-fns](https://date-fns.org/) v3 and v4 using the
 [Intl API](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl).
 By using the browser API no time zone data needs to be included in code bundles. Modern browsers
 and Node.js all support the
@@ -30,6 +30,7 @@ This is because an ESM project cannot use ESM imports from a library that doesn'
 ## Table of Contents
 
 - [Overview](#overview)
+  - [Choosing between `date-fns-tz` and `@date-fns/tz`](#choosing-between-date-fns-tz-and-date-fnstz)
 - [Date and time zone formatting](#date-and-time-zone-formatting)
   - [`formatInTimeZone`](#formatintimezone) - Formats a date in the provided time zone,
     regardless of the system time zone
@@ -58,9 +59,41 @@ In this case there are two relevant pieces of information:
 - the time zone descriptor, usually an offset or IANA time zone name (e.g. `America/New_York`).
 
 Libraries like Moment and Luxon, which provide their own date-time classes, manage these
-timestamp and time zone values internally. Since `date-fns` always returns a plain JS Date,
-which implicitly has the current system's time zone, helper functions are provided for handling
+timestamp and time zone values internally. With a plain JS `Date`,
+which implicitly uses the current system's time zone, `date-fns-tz` provides helpers for handling
 common time zone related use cases.
+
+### Choosing between `date-fns-tz` and `@date-fns/tz`
+
+[date-fns v4](https://blog.date-fns.org/v40-with-time-zone-support/) introduced first-class
+support for time zones through the separate [`@date-fns/tz`](https://github.com/date-fns/date-fns/tree/main/pkgs/tz) package.
+The two packages have different APIs.
+
+- `date-fns-tz` provides formatting and conversion helpers for ordinary JavaScript `Date`
+  objects, including `formatInTimeZone`, `fromZonedTime` and `toZonedTime`. Version 3.2.0
+  supports date-fns v3 and v4.
+- `@date-fns/tz` provides `TZDate` and `TZDateMini`, date classes that retain a time zone for
+  calculations. With date-fns v4, its `tz()` helper also supplies a time zone through the
+  `in` option of date-fns functions that support it.
+
+For example, you can use `formatInTimeZone` to display an existing instant or use a `TZDate`
+when doing calendar arithmetic in a specific time zone.
+
+```javascript
+import { formatInTimeZone } from 'date-fns-tz'
+import { TZDate } from '@date-fns/tz'
+import { addDays, format } from 'date-fns' // v4
+
+const date = new Date('2024-07-01T13:00:00Z')
+const zone = 'America/New_York'
+
+formatInTimeZone(date, zone, 'yyyy-MM-dd HH:mm') // 2024-07-01 09:00
+const nextDay = addDays(new TZDate(date.getTime(), zone), 1)
+format(nextDay, 'yyyy-MM-dd HH:mm') // 2024-07-02 09:00
+```
+
+When migrating offset calculations, check the units. `date-fns-tz#getTimezoneOffset`
+returns milliseconds, while `@date-fns/tz#tzOffset` returns minutes.
 
 ## Date and time zone formatting
 
