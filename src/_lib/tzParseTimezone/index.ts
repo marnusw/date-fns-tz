@@ -5,7 +5,7 @@ const MILLISECONDS_IN_HOUR = 3600000
 const MILLISECONDS_IN_MINUTE = 60000
 
 const patterns = {
-  timezone: /([Z+-].*)$/,
+  timezoneUTC: /^UTC([+-])(\d{1,2})(?::(\d{2}))?$/,
   timezoneZ: /^(Z)$/,
   timezoneHH: /^([+-]\d{2})$/,
   timezoneHHMM: /^([+-])(\d{2}):?(\d{2})$/,
@@ -43,11 +43,11 @@ export function tzParseTimezone(
     return -(hours * MILLISECONDS_IN_HOUR)
   }
 
-  // ±hh:mm or ±hhmm
-  token = patterns.timezoneHHMM.exec(timezoneString)
+  // ±hh:mm, ±hhmm, or UTC±h[h] with optional :mm
+  token = patterns.timezoneHHMM.exec(timezoneString) || patterns.timezoneUTC.exec(timezoneString)
   if (token) {
     hours = parseInt(token[2], 10)
-    const minutes = parseInt(token[3], 10)
+    const minutes = token[3] ? parseInt(token[3], 10) : 0
 
     if (!validateTimezone(hours, minutes)) {
       return NaN

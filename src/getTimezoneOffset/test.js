@@ -17,6 +17,19 @@ describe('getTimezoneOffset', function () {
     assert.equal(getTimezoneOffset('+02'), 2 * hours)
   })
 
+  it('UTC-prefixed offsets', function () {
+    assert.equal(getTimezoneOffset('UTC+8'), 8 * hours)
+    assert.equal(getTimezoneOffset('UTC-04'), -4 * hours)
+    assert.equal(getTimezoneOffset('UTC+5:30'), 5.5 * hours)
+    assert.equal(getTimezoneOffset('UTC-00:30'), -0.5 * hours)
+  })
+
+  it('rejects invalid UTC-prefixed offsets', function () {
+    assert.equal(Number.isNaN(getTimezoneOffset('UTC+24')), true)
+    assert.equal(Number.isNaN(getTimezoneOffset('UTC-1:60')), true)
+    assert.equal(Number.isNaN(getTimezoneOffset('UTC+8abc')), true)
+  })
+
   it('±hhmm time zone format', function () {
     assert.equal(getTimezoneOffset('-0430'), -4.5 * hours)
     assert.equal(getTimezoneOffset('+0230'), 2.5 * hours)
