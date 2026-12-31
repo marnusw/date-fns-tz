@@ -105,9 +105,9 @@ describe('toDate', function () {
         assert.deepEqual(result, new Date(2014, 1 /* Feb */, 11, 11, 30))
       })
 
-      it('parses 24:00 as midnight', function () {
+      it('parses 2400 as midnight on the next day', function () {
         var result = toDate('2014-02-11T2400')
-        assert.deepEqual(result, new Date(2014, 1 /* Feb */, 11, 0, 0))
+        assert.deepEqual(result, new Date(2014, 1 /* Feb */, 12, 0, 0))
       })
     })
 
@@ -379,9 +379,24 @@ describe('toDate', function () {
     })
 
     describe('time', function () {
-      it('parses 24:00 as midnight', function () {
+      it('parses 24:00 as midnight on the next day', function () {
         var result = toDate('2014-02-11T24:00')
-        assert.deepEqual(result, new Date(2014, 1 /* Feb */, 11, 0, 0))
+        assert.deepEqual(result, new Date(2014, 1 /* Feb */, 12, 0, 0))
+      })
+
+      it('rolls hour 24 into the next year', function () {
+        assert.deepEqual(toDate('2014-12-31T24Z'), new Date(Date.UTC(2015, 0, 1)))
+      })
+
+      it('applies the offset to midnight after the last day of February', function () {
+        var result = toDate('2024-02-29T24:00:00.000-03:00')
+        assert.deepEqual(result, new Date(Date.UTC(2024, 2, 1, 3)))
+      })
+
+      it('rejects times past the end of the day', function () {
+        assert(isNaN(toDate('2014-02-11T24.5')))
+        assert(isNaN(toDate('2014-02-11T24:01')))
+        assert(isNaN(toDate('2014-02-11T24:00:00.001')))
       })
 
       it('returns `Invalid Date` for invalid hours', function () {

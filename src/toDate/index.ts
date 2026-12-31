@@ -320,7 +320,7 @@ function parseTime(timeString: string) {
       return NaN
     }
 
-    return (hours % 24) * MILLISECONDS_IN_HOUR
+    return hours * MILLISECONDS_IN_HOUR
   }
 
   // hh:mm or hhmm
@@ -333,7 +333,7 @@ function parseTime(timeString: string) {
       return NaN
     }
 
-    return (hours % 24) * MILLISECONDS_IN_HOUR + minutes * MILLISECONDS_IN_MINUTE
+    return hours * MILLISECONDS_IN_HOUR + minutes * MILLISECONDS_IN_MINUTE
   }
 
   // hh:mm:ss or hhmmss
@@ -347,7 +347,7 @@ function parseTime(timeString: string) {
       return NaN
     }
 
-    return (hours % 24) * MILLISECONDS_IN_HOUR + minutes * MILLISECONDS_IN_MINUTE + seconds * 1000
+    return hours * MILLISECONDS_IN_HOUR + minutes * MILLISECONDS_IN_MINUTE + seconds * 1000
   }
 
   // Invalid ISO-formatted time
@@ -424,18 +424,10 @@ function validateWeekDate(week: number, day?: number | null) {
   return true
 }
 
-function validateTime(hours: number, minutes?: number | null, seconds?: number | null) {
-  if (hours < 0 || hours >= 25) {
-    return false
+function validateTime(hours: number, minutes = 0, seconds = 0) {
+  if (hours === 24) {
+    return minutes === 0 && seconds === 0
   }
 
-  if (minutes != null && (minutes < 0 || minutes >= 60)) {
-    return false
-  }
-
-  if (seconds != null && (seconds < 0 || seconds >= 60)) {
-    return false
-  }
-
-  return true
+  return hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60 && seconds >= 0 && seconds < 60
 }

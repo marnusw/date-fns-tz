@@ -14,6 +14,11 @@ describe('fromZonedTime', function () {
     assert.deepEqual(result.toISOString(), '2014-06-25T17:00:00.123Z')
   })
 
+  it('uses the offset at the following midnight for 24:00 on a DST change day', function () {
+    var result = fromZonedTime('2024-03-10T24:00:00', 'America/New_York')
+    assert.deepEqual(result.toISOString(), '2024-03-11T04:00:00.000Z')
+  })
+
   it('returns the UTC time of the date near DST changeover with IANA tz', function () {
     var result = fromZonedTime('2020-10-03T17:00:00.000', 'Australia/Melbourne')
     assert.deepEqual(result.toISOString(), '2020-10-03T07:00:00.000Z')
