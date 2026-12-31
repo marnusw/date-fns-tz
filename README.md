@@ -185,6 +185,8 @@ import { getTimezoneOffset } from 'date-fns-tz'
 
 const result = getTimezoneOffset('-07:00')
 //=> -18000000 (-7 * 60 * 60 * 1000)
+const result = getTimezoneOffset('UTC+8')
+//=> 28800000 (8 * 60 * 60 * 1000)
 const result = getTimezoneOffset('Africa/Johannesburg')
 //=> 7200000 (2 * 60 * 60 * 1000)
 const result = getTimezoneOffset('America/New_York', new Date(2016, 0, 1))
